@@ -1,0 +1,13 @@
+{% extends "front.html" %}
+{% block title %}Create account | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+<form class="stacked" method="post">
+  {% csrf_token %}
+  {{ form }}
+  <p class="stack">
+    <button class="button second" type="submit">Create account</button>
+  </p>
+</form>
+<p class="other">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

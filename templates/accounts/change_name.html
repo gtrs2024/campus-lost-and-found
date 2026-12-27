@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Edit your name | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>Edit your name</h1>
+<form class="stacked" method="post">
+  {% csrf_token %}
+  {{ form }}
+  <p class="hint">Name changes are recorded. Your email can't be changed, because you log in with it.</p>
+  <p class="actions"><button class="button" type="submit">Save name</button> <a href="{% url 'profile' %}">Cancel</a></p>
+</form>
+{% endblock %}

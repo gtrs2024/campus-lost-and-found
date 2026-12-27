@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat about {{ chat.item.title }} | Campus Lost and Found{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="chat-page">
+  <div class="chat-side">
+    <h2><a href="{% url 'chat_list' %}">Chats</a></h2>
+    {% include "claims/_chat_list.html" %}
+  </div>
+  <section class="chat">
+    <header>
+      <h1>{% if side == "staff" %}{{ chat.claimant.full_name }}{% else %}Staff desk{% endif %}</h1>
+      <p>About “{{ chat.item.title }}”.
+        {% if side == "staff" %}<a href="{% url 'review' chat.item.pk %}">Compare claims, approve or reject</a>{% else %}<a href="{% url 'my_claims' %}">See my claim</a>{% endif %}
+      </p>
+      {% url 'chat_archive' chat.pk as archive_address %}{% include "lost/_archive_button.html" %}
+    </header>
+    <div class="thread" id="thread" data-url="{% url 'chat' chat.pk %}?part=messages" role="log" aria-label="Messages" tabindex="0">
+      {% include "claims/_messages.html" %}
+    </div>
+    {% if chat.is_open %}
+    <form method="post" class="send">
+      {% csrf_token %}
+      {{ form.text.errors }}
+      <label class="visually-hidden" for="{{ form.text.id_for_label }}">Message</label>
+      {{ form.text }}
+      <button class="button" type="submit">Send</button>
+    </form>
+    <p class="hint">Messages are kept as a record. They can't be edited or deleted.</p>
+    {% else %}
+    <p class="hint">This chat is closed. You can still read it.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

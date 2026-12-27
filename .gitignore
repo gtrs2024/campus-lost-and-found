@@ -1,0 +1,15 @@
+# Secrets: never upload these
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Files made while running the site
+/staticfiles/
+/media/
+/backups/
+
+# macOS
+.DS_Store

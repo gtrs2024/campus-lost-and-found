@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat about {{ chat.lost_item.title }} | Campus Lost and Found{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="chat-page">
+  <div class="chat-side">
+    <h2><a href="{% url 'chat_list' %}">Chats</a></h2>
+    {% include "claims/_chat_list.html" %}
+  </div>
+  <section class="chat">
+    <header>
+      <h1>{{ other.full_name }}</h1>
+      <p>About {% if side == "owner" %}your{% else %}the{% endif %} lost item “{% if chat.lost_item.is_removed and side == "finder" %}{{ chat.lost_item.title }}{% else %}<a href="{{ chat.lost_item.get_absolute_url }}">{{ chat.lost_item.title }}</a>{% endif %}”.</p>
+      {% url 'direct_archive' chat.pk as archive_address %}{% include "lost/_archive_button.html" %}
+    </header>
+    <p class="safety"><strong>Stay safe:</strong> meet in a public place on campus. Ask about a detail that isn't in the post. Never pay first.</p>
+    <div class="thread" id="thread" data-url="{{ chat.address }}?part=messages" role="log" aria-label="Messages" tabindex="0">
+      {% include "lost/_messages.html" %}
+    </div>
+    {% if chat.is_open %}
+    <form method="post" action="{{ chat.address }}" class="send">
+      {% csrf_token %}
+      {{ form.text.errors }}
+      <label class="visually-hidden" for="{{ form.text.id_for_label }}">Message</label>
+      {{ form.text }}
+      <button class="button" type="submit">Send</button>
+    </form>
+    <p class="hint">Only the two of you can read this, unless one of you reports it. Messages can't be edited or deleted.</p>
+    {% else %}
+    <p class="hint">This chat is closed. You can still read it.</p>
+    {% endif %}
+    {% if side == "owner" and chat.lost_item.is_active %}
+    <form method="post" action="{% url 'direct_got_back' chat.pk %}">{% csrf_token %}<button class="button" type="submit">Got it back</button></form>
+    <p class="hint">Press this once {{ other.full_name }} has given it to you.</p>
+    {% endif %}
+    {% if not chat.reported_at %}
+    <details class="trouble" {% if report_form.errors %}open{% endif %}>
+      <summary>{% if chat.is_open %}End or report this chat{% else %}Report this chat{% endif %}</summary>
+      {% if chat.is_open %}
+      <form method="post" action="{% url 'direct_end' chat.pk %}">{% csrf_token %}<button class="button plain" type="submit">End chat</button></form>
+      <p class="hint">Nobody can write in it any more. You can't undo this.</p>
+      {% endif %}
+      <form class="stacked" method="post" action="{% url 'direct_report' chat.pk %}">
+        {% csrf_token %}
+        <div>{{ report_form.reason.as_field_group }}</div>
+        <button class="button plain" type="submit">Report to staff</button>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Claims on {{ item.title }} | Campus Lost and Found{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_desk' %}">Back to the staff desk</a></p>
+<h1>Claims on “{{ item.title }}”</h1>
+<div class="compare">
+  <div>
+    <h2>Caption</h2>
+    {{ item.caption|linebreaks }}
+    <p>{{ item.location }}, {{ item.found_on|date:"j F Y" }}. <a href="{% url 'item_detail' item.pk %}">See the post</a></p>
+    {% if item.received_at %}
+      <p>Received at the desk by {{ item.received_by.full_name }} on {{ item.received_at|date:"j F Y, H:i" }}.</p>
+      {% if can_undo %}
+      <form method="post" action="{% url 'item_receive' item.pk %}">{% csrf_token %}<button class="link-button" type="submit" name="received" value="no">Undo, it isn't at the desk</button></form>
+      {% endif %}
+    {% elif item.is_active %}
+      <p class="notice warning">This item isn't at the desk yet, so claims on it can't be approved.</p>
+      <form method="post" action="{% url 'item_receive' item.pk %}">{% csrf_token %}<button class="button" type="submit" name="received" value="yes">Mark as received</button></form>
+      <p class="hint">First check that the item matches the post, including the private details.</p>
+    {% endif %}
+  </div>
+  <div class="private-box">
+    <h2>Private details</h2>
+    {{ private_text|linebreaks }}
+    <p class="hint">Never tell a claimant any of this.</p>
+  </div>
+</div>
+
+{% if people %}
+<div class="people">
+  {% for person in people %}
+  <section class="person">
+    <h2>{{ person.user.full_name }}</h2>
+    <p class="hint">{{ person.user.email }}</p>
+    {% if person.user.is_desk_staff %}<p class="notice error">This person is Staff, so they could have read the private details. Ask for other proof.</p>{% endif %}
+    {% for claim in person.claims %}
+    <div class="try">
+      <p><strong>Try {{ forloop.counter }}</strong>, {{ claim.created_at|date:"j F, H:i" }} <span class="status {{ claim.status }}">{{ claim.get_status_display }}</span></p>
+      <blockquote>{{ claim.answer|linebreaks }}</blockquote>
+      <p class="hint">Last had it:</p>
+      <blockquote>{{ claim.last_seen|linebreaks }}</blockquote>
+      {% if claim.decided_by %}<p class="hint">{% if claim.status == "rejected" %}Rejected{% else %}Approved{% endif %} by {{ claim.decided_by.full_name }}: “{{ claim.reason }}”</p>{% endif %}
+      {% if claim.finished_by %}<p class="hint">{{ claim.get_status_display }} by {{ claim.finished_by.full_name }}, {{ claim.finished_at|date:"j F, H:i" }}</p>{% endif %}
+      {% include "claims/_decide.html" %}
+      {% if claim.is_open and not person.chat.is_open %}
+      <form method="post" action="{% url 'claim_open_chat' claim.pk %}">{% csrf_token %}<button class="link-button" type="submit">Open a chat to ask questions</button></form>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if person.chat %}<p><a href="{% url 'chat' person.chat.pk %}">{% if person.chat.is_open %}Go to the chat{% else %}Read the closed chat{% endif %}</a></p>{% endif %}
+    {% if item.is_active %}{% with last=person.claims|last %}
+    <form method="post" action="{% url 'claim_block' last.pk %}">
+      {% csrf_token %}
+      {% if person.blocked %}
+        <p class="hint">This person can't claim this item again.</p>
+        <button class="link-button" type="submit" name="block" value="no">Allow them to claim it again</button>
+      {% else %}
+        <button class="link-button" type="submit" name="block" value="yes">Stop them from claiming this item again</button>
+      {% endif %}
+    </form>
+    {% endwith %}{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<p>Nobody has claimed this item yet.</p>
+{% endif %}
+{% endblock %}

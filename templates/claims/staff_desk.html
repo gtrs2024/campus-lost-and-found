@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Staff desk | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>Staff desk</h1>
+
+<h2>Claims to handle</h2>
+{% if to_review %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Item</th><th scope="col">Waiting</th><th scope="col">Next step</th></tr></thead>
+    <tbody>
+      {% for item in to_review %}
+      <tr>
+        <td>{% if item.allowed %}<a href="{% url 'review' item.pk %}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</td>
+        <td>{{ item.waiting }}</td>
+        <td>
+          {% if not item.allowed %}You posted or claimed this, so another staff member must handle it
+          {% elif item.approved %}Hand over when the owner comes
+          {% else %}Review {{ item.waiting|pluralize:"the claim,the claims" }}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>There are no claims to handle.</p>
+{% endif %}
+
+<h2>Reported chats</h2>
+{% if reports %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">About</th><th scope="col">Reported by</th><th scope="col">When</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for chat in reports %}
+      <tr>
+        <td><a href="{% url 'report' chat.pk %}">{{ chat.lost_item.title }}</a></td>
+        <td>{{ chat.reported_by.full_name }}</td>
+        <td>{{ chat.reported_at|date:"j F Y, H:i" }}</td>
+        <td>{% if chat.handled_at %}Handled by {{ chat.handled_by.full_name }}{% else %}<strong>Needs a look</strong>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Nobody has reported a chat.</p>
+{% endif %}
+
+<h2>Waiting to be handed in</h2>
+{% if not_received %}
+<p>When a finder brings one of these, open it, check that the item matches the post, and mark it as received.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Item</th><th scope="col">Posted by</th><th scope="col">Posted</th></tr></thead>
+    <tbody>
+      {% for item in not_received %}
+      <tr>
+        <td>{% if item.allowed %}<a href="{% url 'review' item.pk %}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</td>
+        <td>{{ item.finder.full_name }}{% if not item.allowed %} (another staff member must receive it){% endif %}</td>
+        <td>{{ item.created_at|timesince }} ago</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Every found item is at the desk.</p>
+{% endif %}
+
+<h2>Returned and removed</h2>
+{% if finished %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Item</th><th scope="col">Posted by</th><th scope="col">What happened</th></tr></thead>
+    <tbody>
+      {% for item in finished %}
+      <tr>
+        <td><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></td>
+        <td>{{ item.finder.full_name }}</td>
+        <td>
+          {% if item.returned_at %}Returned on {{ item.returned_at|date:"j F Y, H:i" }}
+          {% else %}Removed by {{ item.removed_by.full_name }} on {{ item.removed_at|date:"j F Y, H:i" }}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>Nothing has been returned or removed yet.</p>
+{% endif %}
+{% endblock %}

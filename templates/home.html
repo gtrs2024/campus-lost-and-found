@@ -1,0 +1,15 @@
+{% extends "front.html" %}
+{% block content %}
+<h1 class="site-name">Campus Lost and Found</h1>
+<p class="intro">Lost something on campus, or picked up something that isn't yours? Post it here.</p>
+
+<h2>If you found something</h2>
+<p>Post it, then hand it in at the staff desk. Keep one or two details private, such as a name written inside. The owner has to describe them before staff give the item back.</p>
+
+<h2>If you lost something</h2>
+<p>First look through the found items. If yours is there, claim it. If not, post what you lost, and whoever has it can send you a message.</p>
+
+<h2>Students and staff</h2>
+<p>You need an account with your college email to see the posts.</p>
+<p class="stack"><a class="button" href="{% url 'login' %}">Log in</a> <a class="button second" href="{% url 'signup' %}">Create account</a></p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Edit post{% elif kind == "lost" %}Post a lost item{% else %}Post a found item{% endif %} | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>{% if item %}Edit your post{% elif kind == "lost" %}Post a lost item{% else %}Post a found item{% endif %}</h1>
+<form class="stacked wide" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.name == "remove_photos" %}
+      <fieldset class="photo-choices">
+        <legend>{{ field.label }}</legend>
+        {{ field.errors }}
+        {% for choice in field %}
+          <label><img src="{% if kind == 'lost' %}{% url 'lost_photo' choice.data.value %}{% else %}{% url 'photo' choice.data.value %}{% endif %}" alt="Photo {{ forloop.counter }}">{{ choice.tag }} Delete photo {{ forloop.counter }}</label>
+        {% endfor %}
+      </fieldset>
+    {% else %}
+      <div class="{% if field.name == 'private_details' %}private-field{% endif %}">{{ field.as_field_group }}</div>
+    {% endif %}
+  {% endfor %}
+  {% if form.errors and form.files %}<p class="hint">Choose your photos again before you continue. Browsers clear them when a form has an error.</p>{% endif %}
+  <p class="actions">
+    <button class="button" type="submit">{% if item %}Save changes{% else %}Post item{% endif %}</button>
+    <a href="{% if item %}{{ item.get_absolute_url }}{% else %}{% url 'feed' %}{% endif %}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

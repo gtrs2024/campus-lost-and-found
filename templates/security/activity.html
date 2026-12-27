@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Activity | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>Activity</h1>
+<p>{% if user.is_desk_staff %}What happened to items, claims and lost posts, newest first. Posts you're part of aren't shown.{% else %}What happened to accounts, newest first. Items and claims aren't shown, because only Staff handle those.{% endif %}</p>
+{% if page.object_list %}
+<div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">About</th>
+      {% if not user.is_desk_staff %}<th scope="col">From</th>{% endif %}
+    </tr></thead>
+    <tbody>
+      {% for event in page %}
+      <tr>
+        <td>{{ event.at|date:"j M Y, H:i" }}</td>
+        <td>{% if event.actor %}{{ event.actor.full_name }}{% else %}Unknown{% endif %}</td>
+        <td>{{ event.label }}{% if event.detail %} ({{ event.detail }}){% endif %}</td>
+        <td>
+          {% if event.item %}<a href="{{ event.item.get_absolute_url }}">{{ event.item.title }}</a>{% endif %}
+          {% if event.lost_item %}<a href="{{ event.lost_item.get_absolute_url }}">{{ event.lost_item.title }}</a>{% endif %}
+          {% if event.person and event.person != event.actor %}{{ event.person.full_name }}{% if not user.is_desk_staff %}, {{ event.person.email }}{% endif %}{% endif %}
+        </td>
+        {% if not user.is_desk_staff %}<td>{{ event.address }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<p class="actions">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}
+</p>
+{% endif %}
+{% else %}
+<p>Nothing has happened yet.</p>
+{% endif %}
+{% endblock %}

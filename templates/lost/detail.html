@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | Campus Lost and Found{% endblock %}
+{% block main_class %}wrap{% endblock %}
+{% block content %}
+{% if post.is_removed %}
+  <p class="notice warning">This post was removed by {{ post.removed_by.full_name }} on {{ post.removed_at|date:"j F Y" }}. Only the owner and desk staff can still see it.</p>
+{% elif post.got_back_at %}
+  <p class="notice">The owner got this back on {{ post.got_back_at|date:"j F Y" }}.{% if is_owner and post.returned_by %} {{ post.returned_by.full_name }} gave it back.{% endif %}</p>
+{% elif is_owner and post.is_archived %}
+  <p class="notice">This post is in the archive. People can still find it there. “Post again” puts it back in the feed{% if top_from %}, at the top from {{ top_from }} on{% endif %}.</p>
+{% endif %}
+<p><a href="{% url 'feed' %}">Back to the feed</a></p>
+<article class="post">
+  <div class="photos">
+    {% for picture in post.photos.all %}
+      <img src="{{ picture.address }}" alt="Photo {{ forloop.counter }} of {{ post.title }}">
+    {% empty %}
+      <span class="no-photo">No photo</span>
+    {% endfor %}
+  </div>
+  <div>
+    <p class="state kind lost">Lost</p>
+    <h1>{{ post.title }}</h1>
+    <div class="caption">{{ post.caption|linebreaks }}</div>
+    <dl class="details">
+      <div><dt>Status</dt><dd>{{ post.state }}</dd></div>
+      <div><dt>Category</dt><dd>{{ post.get_category_display }}</dd></div>
+      <div><dt>Last had at</dt><dd>{{ post.location }}</dd></div>
+      <div><dt>Last had on</dt><dd>{{ post.lost_on|date:"j F Y" }}</dd></div>
+      {% if user.is_desk_staff %}<div><dt>Owner</dt><dd>{{ post.owner.full_name }}, {{ post.owner.email }}</dd></div>{% endif %}
+    </dl>
+    {% if is_owner and post.is_active %}
+      <div class="actions">
+        <form method="post" action="{% url 'lost_got_back' post.pk %}">{% csrf_token %}<button class="button" type="submit">Got it back</button></form>
+        {% if post.is_archived %}
+        <form method="post" action="{% url 'lost_post_again' post.pk %}">{% csrf_token %}<button class="button plain" type="submit">Post again</button></form>
+        {% else %}
+        <form method="post" action="{% url 'lost_to_archive' post.pk %}">{% csrf_token %}<button class="button plain" type="submit">Move to archive</button></form>
+        {% endif %}
+        <a href="{% url 'lost_edit' post.pk %}">Edit post</a>
+        <a href="{% url 'lost_remove' post.pk %}">Remove post</a>
+      </div>
+      <p class="hint">If someone gave it back, press “Got it back” in your chat with them, so the record shows who.{% if not post.is_archived %} After {{ days }} days, this post moves to the archive by itself.{% endif %}</p>
+    {% elif not is_owner %}
+      {% if my_chat %}
+        <p><a class="button" href="{{ my_chat.address }}">Open my chat with the owner</a></p>
+      {% elif post.is_active %}
+        <form method="post" action="{% url 'lost_have_this' post.pk %}">{% csrf_token %}<button class="button" type="submit">I have this</button></form>
+        <p class="hint">This opens a private chat with the owner. You'll see each other's names. If you already handed it in at the staff desk, tell the owner to claim it there.</p>
+      {% endif %}
+      {% if can_remove %}<p><a href="{% url 'lost_remove' post.pk %}">Remove post</a></p>{% endif %}
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

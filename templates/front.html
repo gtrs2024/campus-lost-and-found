@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{# The pages you see before logging in: one card in front of the moving background. #}
+{% block scripts %}<script src="{% static 'js/lost-items.js' %}" defer></script>{% endblock %}
+{% block page %}
+<canvas id="lost-items" aria-hidden="true"></canvas>
+<main id="main" class="front">
+  <div class="front-card">
+    {% for message in messages %}
+      <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

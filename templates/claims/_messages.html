@@ -1,0 +1,30 @@
+{# The story so far. chat.js loads this part again every few seconds. #}
+{% for event in events %}
+{% ifchanged event.at|date:"Y-m-d" %}<p class="day">{{ event.at|date:"j F Y" }}</p>{% endifchanged %}
+{% with about=event.about %}
+{% if event.kind == "message" %}
+  <div class="bubble {% if about.from_staff and side == 'staff' or not about.from_staff and side == 'claimant' %}mine{% endif %}">
+    {% if about.from_staff %}<p class="who">{% if side == "staff" %}{{ about.sender.full_name }}{% else %}Staff desk{% endif %}</p>{% endif %}
+    <p>{{ about.text }}</p>
+    <p class="time">{{ event.at|date:"H:i" }}</p>
+  </div>
+{% elif event.kind == "claim" %}
+  <div class="bubble {% if side == 'claimant' %}mine{% endif %}">
+    <p class="who">Claim</p>
+    {{ about.answer|linebreaks }}
+    <p class="who">Last had it</p>
+    {{ about.last_seen|linebreaks }}
+    <p class="time">{{ event.at|date:"H:i" }}</p>
+  </div>
+{% else %}
+  <p class="event">
+    {% if event.kind == "approved" %}Claim approved: “{{ about.reason }}”
+    {% elif event.kind == "rejected" %}Claim rejected: “{{ about.reason }}”
+    {% elif event.kind == "returned" %}Item collected
+    {% elif event.kind == "cancelled" %}Approval cancelled, because the item wasn't collected
+    {% elif event.kind == "closed" %}Claim closed, because the item is no longer available{% endif %}
+    ({{ event.at|date:"H:i" }})
+  </p>
+{% endif %}
+{% endwith %}
+{% endfor %}

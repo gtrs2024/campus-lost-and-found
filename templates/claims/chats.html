@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% if archived %}Archived chats{% else %}Chats{% endif %} | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>{% if archived %}Archived chats{% else %}Chats{% endif %}</h1>
+{% if chats %}
+  {% include "claims/_chat_list.html" %}
+{% elif archived %}
+  <p>You haven't archived any chats.</p>
+{% else %}
+  <p>No chats yet. One starts when:</p>
+  <ul>
+    <li>someone has an item you lost, or you tell an owner that you have theirs</li>
+    {% if user.is_desk_staff %}<li>you choose “Open a chat” on a claim at the <a href="{% url 'staff_desk' %}">staff desk</a></li>
+    {% else %}<li>staff have questions about one of your claims</li>{% endif %}
+  </ul>
+{% endif %}
+<p class="after-list">{% if archived %}<a href="{% url 'chat_list' %}">Back to chats</a>{% else %}<a href="{% url 'archived_chats' %}">Archived chats</a>{% endif %}</p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your profile | Campus Lost and Found{% endblock %}
+{% block main_class %}wrap{% endblock %}
+{% block content %}
+<div class="profile-head">
+  <h1>{{ user.full_name }}</h1>
+  <p>{{ user.email }}<br>{{ user.get_role_display }}, joined {{ user.date_joined|date:"F Y" }}</p>
+  <p class="actions">
+    <a class="button plain" href="{% url 'change_name' %}">Edit name</a>
+    <a class="button plain" href="{% url 'change_password' %}">Change password</a>
+  </p>
+  <p class="hint">Only you can open this page. Other students see your name only in a direct chat with you.</p>
+</div>
+
+<h2 class="visually-hidden">Your posts</h2>
+<nav class="tabs" aria-label="Your posts">
+  <a href="?show=lost" {% if show == "lost" %}aria-current="page"{% endif %}>Lost ({{ counts.lost }})</a>
+  <a href="?show=found" {% if show == "found" %}aria-current="page"{% endif %}>Found ({{ counts.found }})</a>
+  <a href="?show=archive" {% if show == "archive" %}aria-current="page"{% endif %}>Archive ({{ counts.archive }})</a>
+</nav>
+{% if page.object_list %}
+  {% include "items/_cards.html" with items=page.object_list style="grid" %}
+  {% with search="show="|add:show %}{% include "items/_pages.html" %}{% endwith %}
+{% elif show == "archive" %}
+  <p>None of your lost posts are in the archive.</p>
+{% elif show == "found" %}
+  <p>You haven't posted anything you found.</p>
+  <p><a class="button" href="{% url 'item_create' %}">I found something</a></p>
+{% else %}
+  <p>You haven't posted anything you lost.</p>
+  <p><a class="button" href="{% url 'lost_create' %}">I lost something</a></p>
+{% endif %}
+{% endblock %}

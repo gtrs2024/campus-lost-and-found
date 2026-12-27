@@ -1,0 +1,22 @@
+{# The buttons for one claim. Needs "claim" (with claim.form when one is needed). #}
+{% if claim.status == "waiting" %}
+<form class="stacked" method="post" action="{% url 'claim_decide' claim.pk %}">
+  {% csrf_token %}
+  {{ claim.form.non_field_errors }}
+  <div>{{ claim.form.reason.as_field_group }}</div>
+  <p class="actions">
+    {% if item.received_at %}<button class="button" type="submit" name="decision" value="approve">Approve</button>{% endif %}
+    <button class="button plain" type="submit" name="decision" value="reject">Reject</button>
+  </p>
+</form>
+{% elif claim.status == "approved" %}
+<form class="stacked" method="post" action="{% url 'claim_hand_over' claim.pk %}">
+  {% csrf_token %}
+  <div>{{ claim.form.code.as_field_group }}</div>
+  <button class="button" type="submit">Hand over item</button>
+</form>
+<form method="post" action="{% url 'claim_cancel' claim.pk %}">
+  {% csrf_token %}
+  <button class="link-button" type="submit">Cancel approval, because nobody collected it</button>
+</form>
+{% endif %}

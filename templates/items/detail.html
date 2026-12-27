@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} | Campus Lost and Found{% endblock %}
+{% block main_class %}wrap{% endblock %}
+{% block content %}
+{% if item.is_removed %}
+  <p class="notice warning">This post was removed by {{ item.removed_by.full_name }} on {{ item.removed_at|date:"j F Y" }}. Only the finder and desk staff can still see it.</p>
+{% endif %}
+{% if item.returned_at %}
+  <p class="notice">This item was returned to its owner on {{ item.returned_at|date:"j F Y" }}.</p>
+{% elif is_locked and private_text is not None %}
+  <p class="notice">Someone has claimed this item, so the post can't be edited or removed for now.</p>
+{% endif %}
+{% if item.is_active and not item.received_at and item.finder == user %}
+  <p class="notice warning">Hand this in at the staff desk. Nobody can collect it before that.</p>
+{% endif %}
+<p><a href="{% url 'feed' %}">Back to the feed</a></p>
+<article class="post">
+  <div class="photos">
+    {% for picture in item.photos.all %}
+      <img src="{{ picture.address }}" alt="Photo {{ forloop.counter }} of {{ item.title }}">
+    {% empty %}
+      <span class="no-photo">No photo</span>
+    {% endfor %}
+  </div>
+  <div>
+    <p class="state kind found">Found</p>
+    <h1>{{ item.title }}</h1>
+    <div class="caption">{{ item.caption|linebreaks }}</div>
+    <dl class="details">
+      <div><dt>Status</dt><dd>{{ item.state }}</dd></div>
+      <div><dt>Category</dt><dd>{{ item.get_category_display }}</dd></div>
+      <div><dt>Found at</dt><dd>{{ item.location }}</dd></div>
+      <div><dt>Found on</dt><dd>{{ item.found_on|date:"j F Y" }}</dd></div>
+      {# private_text is only set for the finder and desk staff. See item_detail in views.py. #}
+      {% if private_text is not None %}<div><dt>Finder</dt><dd>{{ item.finder.full_name }}</dd></div>{% endif %}
+    </dl>
+    <div class="private-box">
+      <h2>Private details</h2>
+      {% if private_text is not None %}
+        {{ private_text|linebreaks }}
+        <p class="hint">Only the finder and desk staff can see this.</p>
+      {% else %}
+        <p class="hint">Hidden. Whoever claims this item will have to describe them.</p>
+      {% endif %}
+    </div>
+    {% if item.is_active and item.finder != user %}
+    <p class="actions">
+      {% if my_claim.is_open %}<a class="button" href="{% url 'my_claims' %}">See my claim</a>
+      {% else %}<a class="button" href="{% url 'item_claim' item.pk %}">This is mine</a>{% endif %}
+      {% if private_text is not None %}<a href="{% url 'review' item.pk %}">See claims</a>{% endif %}
+    </p>
+    {% endif %}
+    {% if can_edit or can_remove %}
+    <p class="actions">
+      {% if can_edit %}<a class="button" href="{% url 'item_edit' item.pk %}">Edit post</a>{% endif %}
+      {% if can_remove %}<a href="{% url 'item_remove' item.pk %}">Remove post</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

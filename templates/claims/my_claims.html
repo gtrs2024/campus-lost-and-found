@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My claims | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>My claims</h1>
+{% for claim in claims %}
+<article class="claim">
+  <h2>{% if claim.can_view_item %}<a href="{% url 'item_detail' claim.item.pk %}">{{ claim.item.title }}</a>{% else %}{{ claim.item.title }}{% endif %}</h2>
+  <p><span class="status {{ claim.status }}">{{ claim.get_status_display }}</span>{% if claim.unseen %} <span class="unread">New</span>{% endif %} Claimed on {{ claim.created_at|date:"j F Y, H:i" }}</p>
+  {% if claim.status == "waiting" %}
+    <p>Staff haven't decided yet.</p>
+  {% elif claim.status == "approved" %}
+    <p>Go to the staff desk to collect it. Get your code when you're there, because it only lasts {{ code_minutes }} minutes.</p>
+    <form method="post" action="{% url 'handover_code' claim.pk %}">{% csrf_token %}<button class="button" type="submit">Get my handover code</button></form>
+  {% elif claim.status == "returned" %}
+    <p>You collected this on {{ claim.finished_at|date:"j F Y" }}.</p>
+  {% elif claim.status == "cancelled" %}
+    <p>The approval was cancelled because the item wasn't collected. You can claim it again.</p>
+  {% elif claim.status == "closed" %}
+    <p>This item is no longer available. If you think that's a mistake, visit the staff desk.</p>
+  {% endif %}
+  {% if claim.reason %}<p>Staff wrote: “{{ claim.reason }}”</p>{% endif %}
+  <details>
+    <summary>What you wrote</summary>
+    {{ claim.answer|linebreaks }}
+    {{ claim.last_seen|linebreaks }}
+  </details>
+  {% if claim.chat %}<p><a href="{% url 'chat' claim.chat.pk %}">Open the chat with staff</a></p>{% endif %}
+</article>
+{% empty %}
+<p>You haven't claimed anything yet. When you see something of yours, open it and choose “This is mine”.</p>
+<p><a class="button" href="{% url 'item_list' %}">See found items</a></p>
+{% endfor %}
+{% endblock %}

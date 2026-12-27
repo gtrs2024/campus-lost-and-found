@@ -1,0 +1,10 @@
+{# The messages so far. chat.js loads this part again every few seconds. #}
+{% for message in chat_messages %}
+{% ifchanged message.created_at|date:"Y-m-d" %}<p class="day">{{ message.created_at|date:"j F Y" }}</p>{% endifchanged %}
+<div class="bubble {% if message.sender == user %}mine{% endif %}">
+  <p class="who">{{ message.sender.full_name }}</p>
+  <p>{{ message.text }}</p>
+  <p class="time">{{ message.created_at|date:"H:i" }}</p>
+</div>
+{% endfor %}
+{% if chat.reported_at %}<p class="event">This chat was reported to staff</p>{% elif not chat.is_open %}<p class="event">This chat is closed</p>{% endif %}

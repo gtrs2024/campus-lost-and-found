@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reported chat | Campus Lost and Found{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_desk' %}">Back to the staff desk</a></p>
+<h1>Reported chat</h1>
+<p class="notice warning">{{ chat.reported_by.full_name }} wrote: “{{ chat.report_reason }}”</p>
+<dl class="details">
+  <div><dt>About</dt><dd><a href="{{ chat.lost_item.get_absolute_url }}">{{ chat.lost_item.title }}</a></dd></div>
+  <div><dt>Owner</dt><dd>{{ chat.lost_item.owner.full_name }}, {{ chat.lost_item.owner.email }}</dd></div>
+  <div><dt>Has it</dt><dd>{{ chat.finder.full_name }}, {{ chat.finder.email }}</dd></div>
+  <div><dt>Reported</dt><dd>{{ chat.reported_at|date:"j F Y, H:i" }}</dd></div>
+</dl>
+<div class="thread" role="log" aria-label="Messages" tabindex="0">{% include "lost/_messages.html" %}</div>
+<p class="hint">You can read this because it was reported. That you opened it is recorded.</p>
+{% if chat.handled_at %}
+<p>{{ chat.handled_by.full_name }} marked this as handled on {{ chat.handled_at|date:"j F Y, H:i" }}.</p>
+{% else %}
+<div class="actions">
+  <form method="post">{% csrf_token %}<button class="button" type="submit">Mark as handled</button></form>
+  {% if can_remove %}<a href="{% url 'lost_remove' chat.lost_item.pk %}">Remove the post</a>{% endif %}
+</div>
+<p class="hint">Follow the college's own rules. If an account should be blocked, ask an admin.</p>
+{% endif %}
+{% endblock %}

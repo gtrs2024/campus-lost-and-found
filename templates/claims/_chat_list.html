@@ -1,0 +1,10 @@
+<nav class="chat-list" aria-label="Chats">
+  {% for each in chats %}
+  <a href="{{ each.address }}" {% if each.address == chat.address %}aria-current="page"{% endif %}>
+    <span class="chat-name">{{ each.name }}</span>
+    <span class="chat-time">{{ each.updated_at|date:"j M, H:i" }}</span>
+    <span class="chat-item">{{ each.topic }}{% if not each.is_open %} (closed){% endif %}</span>
+    {% if each.unread and each.address != chat.address %}<span class="unread">New</span>{% endif %}
+  </a>
+  {% endfor %}
+</nav>

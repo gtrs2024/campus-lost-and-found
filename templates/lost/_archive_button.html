@@ -1,0 +1,5 @@
+{# Tidies a chat away, for this person only. Needs "archive_address" and "is_archived". #}
+<form method="post" action="{{ archive_address }}">
+  {% csrf_token %}
+  <button class="link-button" type="submit" name="archive" value="{% if is_archived %}no{% else %}yes{% endif %}">{% if is_archived %}Move back to chats{% else %}Archive this chat{% endif %}</button>
+</form>

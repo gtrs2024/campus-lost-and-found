@@ -1,0 +1,6 @@
+Django>=5.2.20,<5.3
+psycopg[binary]>=3.3,<4
+argon2-cffi>=25.1,<26
+python-dotenv>=1.2,<2
+Pillow>=13.0,<14
+cryptography>=51.0,<52

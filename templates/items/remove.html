@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Remove post | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>Remove “{{ item.title }}”?</h1>
+<p>Nobody will be able to find it any more. Desk staff keep a record of it. You can't undo this.</p>
+<form method="post">
+  {% csrf_token %}
+  <p class="actions">
+    <button class="button" type="submit">Remove post</button>
+    <a href="{{ item.get_absolute_url }}">Keep it</a>
+  </p>
+</form>
+{% endblock %}

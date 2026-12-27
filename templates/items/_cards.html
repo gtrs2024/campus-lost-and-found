@@ -1,0 +1,25 @@
+{% load static %}
+{# A list of posts, lost or found. Needs "items". Shows public parts only. #}
+<ul class="cards {{ style }}">
+  {% for item in items %}
+  <li class="card">
+    <div class="card-top">
+      <img class="badge" src="{% static 'img/icons/'|add:item.category|add:'.svg' %}" alt="">
+      <div>
+        <h2><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h2>
+        <p class="meta"><span class="kind {{ item.kind }}">{{ item.kind|title }}</span> <span>{{ item.shown_at|date:"j M Y, H:i" }}</span></p>
+      </div>
+    </div>
+    <p class="extract">{{ item.caption|truncatechars:160 }}</p>
+    {% if item.cover %}
+      <img class="cover" src="{{ item.cover.address }}" alt="" loading="lazy">
+    {% else %}
+      <span class="no-photo">No photo</span>
+    {% endif %}
+    <div class="card-end">
+      <p class="where">{{ item.location }}{% if item.category != "other" %}, {{ item.get_category_display|lower }}{% endif %}</p>
+      <p class="card-state {% if item.is_removed %}removed-label{% elif not item.is_active %}returned-label{% endif %}">{{ item.state }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>

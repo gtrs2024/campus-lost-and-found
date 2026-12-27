@@ -1,0 +1,16 @@
+{% extends "front.html" %}
+{% block title %}Log in | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1 class="site-name">Campus Lost and Found</h1>
+<p class="intro">Lost something on campus, or picked up something that isn't yours? Post it here.</p>
+<form class="stacked" method="post">
+  {% csrf_token %}
+  {{ form }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <p class="stack">
+    <button class="button" type="submit">Log in</button>
+    <a class="button second" href="{% url 'signup' %}">Create account</a>
+  </p>
+</form>
+<p class="other"><a href="{% url 'password_reset' %}">Reset your password</a></p>
+{% endblock %}

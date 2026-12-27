@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}No access | Campus Lost and Found{% endblock %}
+{% block content %}
+<h1>You don't have access to this page</h1>
+<p>It belongs to someone else, or it needs a role your account doesn't have.</p>
+<p><a class="button" href="{% url 'home' %}">Go to the home page</a></p>
+{% endblock %}
